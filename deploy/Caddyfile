@@ -1,0 +1,23 @@
+# HTTPS for Nap Chat, filled in by run.sh for the Caddy installed on the server
+# (written to /etc/caddy/child-monitor.caddy, which your Caddyfile imports; run.sh
+# adds that import line the first time). Caddy gets and renews the certificate once
+# DNS for the domain points here. It also writes X-Forwarded-For, whose last entry
+# the app takes as the visitor's address (for its rate limits).
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		# Browsers stick to HTTPS for this site from now on.
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# The biggest thing the app accepts is a 3 MB photo.
+	request_body {
+		max_size 4MB
+	}
+{$ACCESS}
+	reverse_proxy 127.0.0.1:{$APP_PORT} {
+		# Server-Sent Events (/api/events) must not be buffered.
+		flush_interval -1
+	}
+}

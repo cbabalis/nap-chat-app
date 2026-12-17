@@ -1,0 +1,117 @@
+.insights__sentence {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.9;
+}
+/* the blanks of the sentence: tap to change */
+.insights__blank {
+  padding: 2px 10px;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.insights__answer {
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-1);
+}
+.insights__overall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.insights__overall strong {
+  font-size: 28px;
+}
+.insights__finding {
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--sun) 18%, var(--card));
+  font-weight: 600;
+}
+.insights__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+.insights__pair .card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.insights__pair strong {
+  font-size: 24px;
+}
+.insights__bars {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.insights__bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 14px;
+}
+.insights__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.insights__track {
+  position: relative;
+  height: 12px;
+}
+.insights__track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--c);
+}
+/* clock times: a dot on a line, earlier to the left */
+.insights__bars--dots .insights__track::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--line);
+}
+.insights__bars--dots .insights__track i {
+  width: 10px;
+  height: 10px;
+  top: 1px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  box-sizing: content-box;
+}
+.insights__value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.insights__value small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.insights__saved {
+  display: inline-flex;
+  align-items: center;
+}

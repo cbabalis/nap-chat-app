@@ -1,0 +1,66 @@
+/* Small, quick movements. All of them stop for prefers-reduced-motion (base.css). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* What a screen holds arrives top to bottom. Toasts and sheets have their own way in. */
+.page > :not(.toast, dialog) {
+  animation: rise 0.36s var(--ease) backwards;
+}
+.page > :nth-child(3) {
+  animation-delay: 40ms;
+}
+.page > :nth-child(4) {
+  animation-delay: 80ms;
+}
+.page > :nth-child(5) {
+  animation-delay: 120ms;
+}
+.page > :nth-child(n + 6) {
+  animation-delay: 160ms;
+}

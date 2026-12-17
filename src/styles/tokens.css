@@ -1,0 +1,86 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fffaf0, #13151d);
+  --ink: light-dark(#1d1b2e, #f3efe6);
+  --muted: light-dark(#5d5a70, #aaa6b8);
+  --card: light-dark(#ffffff, #1d2030);
+  --line: light-dark(#ece4d4, #2c3044);
+  --soft: light-dark(#f3eee4, #262a3b);
+  --brand: light-dark(#2747b8, #1a2766); /* headers, primary surfaces */
+  --sun: #ffc531; /* suggestion ring, highlights */
+  --coral: #ff6b4a; /* missed, warnings */
+  /* coral as text: pulled towards the ink until it reads (docs/spec/08, 4.5:1) */
+  --coral-ink: color-mix(in srgb, var(--coral) 60%, var(--ink));
+  --night: #141633; /* bedtime screen */
+
+  /* actions and selection */
+  --accent: light-dark(#3346c8, #9fb0ff);
+  --accent-2: light-dark(#6a4bd6, #c4a9ff);
+  --on-accent: light-dark(#ffffff, #12152b);
+  --shadow-color: light-dark(rgb(72 52 20 / 11%), rgb(0 0 0 / 38%));
+  --shadow-1: 0 1px 2px var(--shadow-color), 0 4px 14px -6px var(--shadow-color);
+  --shadow-2: 0 4px 8px var(--shadow-color), 0 14px 32px -10px var(--shadow-color);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.25);
+
+  /* tracker colours: used for tile icon, timeline dot, chart series, export legend */
+  --t-wake: #f29d00;
+  --t-sleep: #6a5ae0;
+  --t-meal: #ff7a45;
+  --t-snack: #e0a100;
+  --t-activity: #2fa84f;
+  --t-mood: #e5559a;
+  --t-rest: #8f80ea;
+  --t-toilet: #2e96f0;
+  --t-teeth: #13a89e;
+  --t-health: #e0453a;
+  --t-water: #17a7c9;
+
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+}
+
+/*
+ * The night screen is dark whatever the system says. The build rewrites light-dark() so that it
+ * cannot be switched for one part of the page, so the dark values are repeated here.
+ */
+.night {
+  color-scheme: dark;
+  --bg: #13151d;
+  --ink: #f3efe6;
+  --muted: #aaa6b8;
+  --card: #1d2030;
+  --line: #2c3044;
+  --soft: #262a3b;
+  --brand: #1a2766;
+  --accent: #9fb0ff;
+  --accent-2: #c4a9ff;
+  --on-accent: #12152b;
+  --shadow-color: rgb(0 0 0 / 38%);
+}
+
+/* Chosen in /me, or the evening (docs/spec/08); without it the system decides. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+/* Simple mode: everything a fifth larger. Viewport units are enlarged too, so divide them back. */
+:root.simple {
+  zoom: 1.2;
+}
+:root.simple #root {
+  min-height: calc(100dvh / 1.2);
+}
+:root.simple .sheet {
+  max-height: calc(90vh / 1.2);
+}

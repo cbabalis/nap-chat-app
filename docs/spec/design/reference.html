@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family routine tracker design</title>
+<meta name="claude:search" content="A full UX design for a family app that logs a preschooler's meals, snacks, activities, sleep and wake times with one tap, with a Greek interface. It covers the tracker set, a design system, high-fidelity phone screens for onboarding, logging, day and week views, insights, export, family roles and a teacher class mode, plus a therapy-support mode for occupational and speech therapists, sync, web-app install and phases. Similar to baby tracker and daycare app design specs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf0,#13151d);--ink:light-dark(#1d1b2e,#f3efe6);--mut:light-dark(#5d5a70,#aaa6b8);
+--card:light-dark(#ffffff,#1d2030);--line:light-dark(#ece4d4,#2c3044);--soft:light-dark(#f3eee4,#262a3b);
+--hero:light-dark(#2747b8,#1a2766);--sun:#ffc531;--coral:#ff6b4a;
+--wake:#f29d00;--sleep:#6a5ae0;--meal:#ff7a45;--snack:#e0a100;--act:#2fa84f;--mood:#e5559a;--potty:#2e96f0;--teeth:#13a89e;--health:#e0453a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Manrope,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px}
+p{margin:0 0 1em;max-width:68ch}a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{font-size:19px;color:var(--mut)}.mut{color:var(--mut)}.small{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.hero{background:var(--hero);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{color:#dfe5ff}.kick{font-weight:800;color:var(--sun);margin-bottom:10px}
+.dec{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.dec li{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 14px;color:#fff}.dec b{color:var(--sun)}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .ph{margin:0 auto!important}}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav a{flex:none;text-decoration:none;font-weight:800;font-size:14.5px;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--line)}
+@media(max-width:900px){nav.scroll{position:static}}
+/* phone */
+.ph{width:320px;max-width:100%;background:#0f1020;border-radius:40px;padding:10px;box-shadow:0 24px 50px -20px rgba(0,0,0,.55);flex:none}
+.scr{background:light-dark(#fbf8f2,#171926);color:var(--ink);border-radius:31px;overflow:hidden;height:680px;display:flex;flex-direction:column;position:relative;font-size:13px}
+.scr.night{background:#141633;color:#eceaff}.scr.night .chip{background:#2c2f72;color:#eceaff}
+.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:800;padding:10px 22px 4px}
+.top{padding:6px 16px 10px}.top .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kid{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-weight:800;color:#1d1b2e;font-size:15px;flex:none}
+.who{display:flex}.who span{width:24px;height:24px;border-radius:50%;border:2px solid light-dark(#fbf8f2,#171926);margin-left:-6px;font-size:10px;font-weight:800;display:grid;place-items:center;color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;background:var(--soft);white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg)}
+.body{flex:1;overflow:hidden;padding:0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tile{border-radius:18px;padding:9px 3px 7px;text-align:center;font-weight:800;font-size:11.5px;letter-spacing:-.01em;hyphens:manual;line-height:1.15;background:var(--card);border:1px solid var(--line);position:relative}
+.ic{width:36px;height:36px;border-radius:12px;margin:0 auto 5px;display:grid;place-items:center;flex:none}
+.ic svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tile small{display:block;font-weight:600;color:var(--mut);font-size:10.5px;margin-top:2px}
+.tile.sug{outline:3px solid var(--sun);outline-offset:-1px}
+.tile.done{background:var(--soft);border-color:transparent}.tile.done .ic{opacity:.55}
+.tile.done::after{content:"✓";position:absolute;top:6px;right:8px;font-size:12px;color:var(--act);font-weight:800}
+.tile.miss small{color:var(--coral)}
+.sec{font-size:11.5px;font-weight:800;color:var(--mut);margin:11px 2px 6px}
+.toast{position:absolute;left:12px;right:12px;bottom:68px;background:#1d1b2e;color:#fff;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.toast b{color:var(--sun)}
+.tab{display:flex;justify-content:space-around;padding:10px 6px 16px;border-top:1px solid var(--line);background:var(--card);font-size:11px;font-weight:800;color:var(--mut)}
+.tab span.on{color:var(--ink)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 18px;box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.dim{position:absolute;inset:0;background:rgba(10,10,25,.45)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.seg span{border-radius:12px;padding:8px 1px;text-align:center;font-size:11px;font-weight:800;background:var(--soft)}
+.seg span.on{color:#fff}
+.btn{display:block;text-align:center;border-radius:14px;padding:12px;font-weight:800;background:var(--ink);color:var(--bg);margin-top:12px;font-size:14px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.lbl{font-size:11.5px;font-weight:800;color:var(--mut);margin:11px 0 6px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px}.sh h3{margin:0;font-size:19px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:40px 10px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0}
+.tl time{font-weight:800;color:var(--mut);font-size:11.5px;padding-top:1px}
+.tl i{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.tl b{display:block;font-size:13px}.tl .by{font-size:11px;color:var(--mut)}
+.run{background:light-dark(#efeaff,#272250);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:12.5px;margin:4px 0 8px;gap:6px}
+.run .t{font-size:22px;font-weight:800;color:var(--sleep)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:40px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:11.5px;font-weight:800}
+.bar div{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.bar div i{display:block;height:100%;border-radius:7px;background:var(--sleep)}
+.pivot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:12.5px;font-weight:700;line-height:2}
+.pivot u{text-decoration:none;background:light-dark(#fff1c7,#3a3216);border-radius:8px;padding:2px 7px;font-weight:800}
+.ins{background:light-dark(#e9f7ee,#163020);border-radius:14px;padding:10px 12px;font-size:12px;font-weight:700;margin-top:10px}
+.pp{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.pp .av{width:32px;height:32px;color:#fff;font-size:12px}.pp>div{flex:1}.pp b{display:block;font-size:13.5px}
+.role{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;background:var(--soft);white-space:nowrap}
+.tg{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:12.5px}
+.tg .ic{width:28px;height:28px;border-radius:9px;margin:0}.tg .ic svg{width:16px;height:16px}
+.tg span{flex:1}.tg small{display:block;color:var(--mut);font-weight:600;font-size:10.5px}
+.sw{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:var(--act)}.sw.on::after{left:19px}
+.field{background:var(--soft);border-radius:12px;padding:11px 12px;font-weight:700;margin-bottom:8px;font-size:13px}
+.field small{display:block;color:var(--mut);font-size:10.5px;font-weight:700}
+.wk{display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));gap:3px;font-size:10px;font-weight:800;align-items:center}
+.wk .d{text-align:center;color:var(--mut)}
+.wk i{height:18px;border-radius:5px;display:block}
+.kidrow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kidrow .av{width:30px;height:30px;font-size:12px}
+.kidrow div{flex:1;font-weight:800;font-size:13px}.kidrow small{display:block;font-weight:600;color:var(--mut);font-size:10.5px}
+.pp>.av,.kidrow>.av{flex:none!important}
+.dots{display:flex;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-weight:800;font-size:12.5px}
+.mini .seg{grid-template-columns:repeat(5,22px);gap:3px}.mini .seg span{padding:4px 0;font-size:9.5px;border-radius:7px}
+/* gallery */
+.flowh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-top:34px}
+.flowh h3{margin:0;font-size:24px}
+.gal{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 4px 22px}
+.gal figure{margin:0;scroll-snap-align:start;flex:none;width:320px}
+.gal figcaption{margin-top:14px;font-size:15px}.gal figcaption b{display:block;font-size:17px}
+.gnav{display:flex;gap:8px}
+.gnav button{font:inherit;font-weight:800;border:0;border-radius:999px;min-height:44px;min-width:44px;padding:0 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+.gnav button:focus-visible,.gal:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+.card p:last-child{margin-bottom:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:800;font-size:14px}
+.yes{color:var(--act);font-weight:800}.no{color:var(--coral);font-weight:800}.part{color:var(--wake);font-weight:800}
+.alt{background:light-dark(#f5efe2,#181b27)}
+.blue{background:var(--hero);color:#fff}.blue p,.blue .lead{color:#dfe5ff}.blue .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.step{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.step b{display:block;font-size:17px;margin-bottom:4px}.step em{font-style:normal;font-weight:800;color:var(--coral);font-size:13px}
+.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+ul.t{padding-left:1.1em;margin:0}ul.t li{margin-bottom:.45em}
+/* day plan */
+.day{display:grid;gap:8px;margin-top:10px}
+.slot{display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.slot time{font-weight:800;font-size:15px}
+.slot .ic{margin:0}
+.slot b{display:block}.slot span{color:var(--mut);font-size:14.5px}
+.slot.extra{border-style:dashed}
+/* design system */
+.sw2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.sw2 div{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+.sw2 i{display:block;height:54px}.sw2 span{display:block;padding:8px 10px}.sw2 small{display:block;color:var(--mut);font-weight:600}
+.ts{display:grid;gap:8px}.ts div{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;flex-wrap:wrap}
+.ts small{color:var(--mut);font-weight:700;width:150px;flex:none}
+.comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.comp>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.comp h3{font-size:16px}
+.states{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.states figure{margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
+.states .tile{margin-bottom:6px}
+.wide{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 20px 40px -24px rgba(0,0,0,.4)}
+.wide .bar0{display:flex;gap:6px;padding:10px 14px;background:var(--soft)}.wide .bar0 i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.wgrid{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:380px}
+.wside{border-right:1px solid var(--line);padding:16px;font-size:14px}.wmain{padding:18px}
+.heat{display:grid;grid-template-columns:50px repeat(7,minmax(0,1fr));gap:4px;font-size:12px;font-weight:800}
+.heat span{height:30px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:11px}.heat .h{background:none;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:700}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px}
+@media(max-width:700px){.wgrid{grid-template-columns:minmax(0,1fr)}.wside{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}.slot{grid-template-columns:54px 40px minmax(0,1fr);gap:8px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="in">
+  <div>
+   <div class="kick">Full design, version 2 · December 2026 · Greek interface</div>
+   <h1>A Greek family log for a preschooler's day: five meals, snacks, activities and sleep, one tap each</h1>
+   <p class="lead">This version builds on your answers. The app is for your family first, and is also a product other families and kindergartens can join. The interface is in Greek. The day has five fixed meal slots, plus snacks and activities. Teachers log entries, not just notes.</p>
+   <ul class="dec">
+    <li><b>Meals are slots, snacks are extras.</b> Each of the five meals appears once a day and shows whether it's done. Snacks can be logged any number of times.</li>
+    <li><b>Teachers log for the whole class at once.</b> "Δεκατιανό for 14 children" is one tap, then they adjust only the children who ate differently.</li>
+    <li><b>Built for many families.</b> Each family has a private space. A teacher sees only the children whose parents invited them.</li>
+   </ul>
+  </div>
+  <div id="hero-phone"></div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#decisions">Decisions</a><a href="#trackers">Trackers</a><a href="#screens">Screens</a><a href="#system">Design system</a><a href="#roles">Roles</a><a href="#therapy">Therapy</a><a href="#school">School mode</a><a href="#tech">Sync and web app</a><a href="#analytics">Analytics</a><a href="#research">Research</a><a href="#plan">Phases</a>
+</nav>
+
+<section class="band" id="decisions">
+ <div class="in">
+  <h2>What your answers changed</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>You said</th><th>What it changes in the design</th></tr></thead>
+   <tbody id="dec"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band alt" id="trackers">
+ <div class="in">
+  <h2>The day, as the app sees it</h2>
+  <p class="lead">Five meal slots with usual times, which each family can rename and re-time. Snacks, activities and the optional trackers fit around them. The times below are defaults that the app adjusts to his real pattern after about two weeks.</p>
+  <div class="day" id="dayplan"></div>
+  <div class="cols" style="margin-top:28px">
+   <div class="card"><h3>On from day one</h3><ul class="t"><li><b>Ξύπνημα</b> (wake-up). Tap once. It closes last night's sleep automatically.</li><li><b>Ύπνος</b> (bedtime). Starts the night. You can add when he fell asleep and night wakings.</li><li><b>5 meals</b>: Πρωινό, Δεκατιανό, Μεσημεριανό, Απογευματινό, Βραδινό. Each has an amount eaten, foods, place and an optional photo.</li><li><b>Σνακ</b>. Anything extra or between meals, any number of times. It has a "kind" (fruit, sweet, salty, drink) so you can see sweets per week.</li><li><b>Δραστηριότητα</b> (activity). Type, duration, with whom, indoor or outdoor. Screen time is a type of activity, so it's counted in minutes.</li></ul></div>
+   <div class="card"><h3>Suggested, off by default</h3><p>Shown once during setup with one switch each.</p><ul class="t"><li><b>Διάθεση</b> (mood), on a 1–5 scale. This is the most useful one for the "why" questions, such as whether a short night leads to a hard day.</li><li><b>Ξεκούραση</b> (nap or rest). Many 4-year-olds still nap at kindergarten some days.</li><li><b>Τουαλέτα</b> (toilet), including night dryness, if that's still relevant.</li><li><b>Δόντια</b> (teeth), morning and evening, as a yes/no habit.</li><li><b>Υγεία</b> (health): fever, medicine, symptoms. It also tags the day as "sick" so you can leave those days out of the averages.</li><li><b>Νερό</b> (water) as a simple glass counter.</li></ul></div>
+   <div class="card"><h3>Why meals and snacks differ</h3><p>A meal slot is a question to answer once a day: "Did he have lunch, and how much?" That makes missed or skipped meals visible, so the slot turns red once its usual time has passed by an hour.</p><p>A snack is an event that can happen any number of times. Keeping them apart makes the analytics clear: "Does he eat less lunch on days with a snack after 11:00?"</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="screens">
+ <div class="in">
+  <h2>Screens</h2>
+  <p class="lead">High-fidelity phone screens in Greek, grouped by flow. Swipe or use the buttons. The child, people, foods and times are sample content.</p>
+  <div id="flows"></div>
+  <div class="flowh"><h3>Desktop: explore and export</h3></div>
+  <p class="mut">The same web app on a laptop gets a wider analytics view.</p>
+  <div class="wide" id="desk"></div>
+ </div>
+</section>
+
+<section class="band alt" id="system">
+ <div class="in">
+  <h2>Design system</h2>
+  <p class="lead">A warm, calm interface that a tired parent, a 70-year-old grandparent and a busy teacher can all use one-handed. Each tracker has one colour everywhere: tile, timeline dot, chart bar and export legend.</p>
+  <h3>Tracker colours</h3>
+  <div class="sw2" id="swatches"></div>
+  <div class="cols" style="margin-top:24px">
+   <div class="card"><h3>Typeface</h3><p>Manrope, which has full Greek support and stays clear at small sizes. Numbers use tabular figures so times line up in the timeline. The system font is the fallback.</p>
+    <div class="ts"><div><small>Title 28 / 800</small><span style="font-size:28px;font-weight:800">Σήμερα</span></div><div><small>Tile 13 / 800</small><span style="font-size:13px;font-weight:800">Μεσημεριανό</span></div><div><small>Body 15 / 600</small><span style="font-size:15px;font-weight:600">Έφαγε τα περισσότερα</span></div><div><small>Meta 11 / 600</small><span style="font-size:11px;font-weight:600;color:var(--mut)">συνήθως 13:00 · από Μαρία</span></div></div></div>
+   <div class="card"><h3>Touch and reading</h3><ul class="t"><li>Tiles at least 88 × 84 px, so they're easy to hit while holding a child.</li><li>Every action reachable with the thumb in the lower two thirds of the screen.</li><li>Grandparent mode adds 20% to text and tile size and hides analytics.</li><li>Contrast at least 4.5:1. Colour is never the only signal, because each state also has a mark or a word.</li><li>An automatic night theme after 20:00, so the bedtime screen doesn't light up the room.</li></ul></div>
+   <div class="card"><h3>Greek copy rules</h3><ul class="t"><li>Friendly informal "εσύ", short verbs: "Έφαγε", "Ξύπνησε", "Κοιμήθηκε".</li><li>24-hour time (13:00), dates as 12/12, weeks start on Monday.</li><li>Meal names follow Greek habit: Πρωινό, Δεκατιανό, Μεσημεριανό, Απογευματινό, Βραδινό.</li><li>Use the child's name, not "το παιδί": "Ο Νίκος έφαγε μισό".</li><li>All text sits in translation files from the start, so English can be added for other families.</li></ul></div>
+  </div>
+  <h3 style="margin-top:28px">Core components</h3>
+  <div class="comp" id="comps"></div>
+ </div>
+</section>
+
+<section class="band" id="roles">
+ <div class="in">
+  <h2>Roles and who sees what</h2>
+  <p class="lead">Each family has a private space with one or more children. People join by invite link or QR code. A teacher has one account and sees every child whose parents invited them, but only during the hours and for the trackers each family allows.</p>
+  <div class="scroll"><table class="matrix">
+   <thead><tr><th>Can they…</th><th>Γονέας (owner)</th><th>Γονέας</th><th>Παππούδες</th><th>Νηπιαγωγός</th><th>Επισκέπτης</th></tr></thead>
+   <tbody id="matrix"></tbody>
+  </table></div>
+  <p class="small" style="margin-top:10px"><span class="yes">Yes</span> · <span class="part">Limited</span> · <span class="no">No</span>. The guest role is for another parent, such as a friend you compare routines with. They see a weekly summary you choose to share, never the timeline.</p>
+ </div>
+</section>
+
+<section class="band alt" id="therapy">
+ <div class="in">
+  <h2>Therapy support: specialists join the family log (Phase 3)</h2>
+  <p class="lead">An occupational therapist, speech therapist, child psychologist, special educator or physiotherapist is invited by a parent, like a teacher, with a grant that says exactly what they can see. They set goals and home exercises. The family practises with one tap a day, and before each session the specialist gets a report of how the week really went.</p>
+  <div class="cols">
+   <div class="card"><h3>For the family</h3><ul class="t"><li>Exercises appear on Today as tiles, with instructions one tap away.</li><li>"Help level" (Μόνος/η, Με υπόδειξη, Με δείξιμο, Με βοήθεια, Δεν το έκανε) shows progress over weeks.</li><li>Questions for the next session, answered in the session note.</li></ul></div>
+   <div class="card"><h3>For the specialist</h3><ul class="t"><li>Goals, exercises and session notes per child.</li><li>Observation packs: speech (new words, sentences, sounds), OT (self-care, fine motor, sensory, new foods), behaviour (ABC).</li><li>A printable report before each session.</li></ul></div>
+   <div class="card"><h3>Privacy first</h3><ul class="t"><li>Default deny: a specialist sees only their own goals and packs, plus what parents tick.</li><li>Explicit consent, expiry, and "last viewed" shown to parents.</li><li>Teachers and grandparents never see goals or notes. No diagnosis, no norms, no streaks.</li></ul></div>
+  </div>
+  <p class="small" style="margin-top:14px">Full specification: docs/spec/16-therapy-support.md. Screens are in the "Therapy support" row of the Screens section.</p>
+ </div>
+</section>
+
+<section class="band blue" id="school">
+ <div class="in">
+  <h2>School mode: one teacher, many families, a few taps</h2>
+  <p class="lead">Since teachers will log entries, their workload decides whether they keep doing it. A teacher with 15 children can't open 15 profiles for every snack. School mode is designed around bulk entry with exceptions.</p>
+  <div class="steps" id="bulk"></div>
+  <div class="cols" style="margin-top:22px">
+   <div class="card"><h3>Consent comes from each family</h3><p>Parents invite the teacher from their own Family screen and pick the trackers and hours. The class list shows only children whose family has done this. Other children in the class are never visible, and families never see each other.</p></div>
+   <div class="card"><h3>A class code to make it easy</h3><p>A kindergarten can create a class and get a code. A parent who enters it sends a join request, which the teacher accepts. This is how the app spreads from one family to others, with each family still choosing what to share.</p></div>
+   <div class="card"><h3>Home context for the teacher</h3><p>At drop-off the teacher sees one line per child, such as "slept 9h 10m, little breakfast". At pickup the parents see the school entries live, not in a report at the end of the day.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="tech">
+ <div class="in">
+  <h2>Live sync and an installable web app</h2>
+  <div class="cols">
+   <div class="card"><h3>Each entry is its own record</h3><p>Taps are saved on the phone instantly and sent to the server in the background, reaching other devices in about a second. Two people logging at once just create two entries. Edits merge field by field, and every edit is kept in the entry's history.</p></div>
+   <div class="card"><h3>Duplicate guard for meals</h3><p>Meal slots make duplicates easy to catch. If Μεσημεριανό already exists and someone taps it, a sheet says "Η Μαρία το κατέγραψε στις 12:40" with the options to add details to hers or to log a second helping.</p></div>
+   <div class="card"><h3>Offline first</h3><p>The app works with no signal in the park or a kindergarten basement, and sends everything when it reconnects. The server holds everything, so changing phones loses nothing.</p></div>
+   <div class="card"><h3>One web app for all devices</h3><p>The app installs from the browser onto the home screen on iPhone, Android and desktop. On iPhone it shows its own short "Προσθήκη στην οθόνη Αφετηρίας" guide, because Safari has no install prompt. It needs iOS 16.4 or later for reminders. Home-screen web apps still work in the EU, because Apple reversed its plan to remove them in 2024.</p></div>
+   <div class="card"><h3>Reminders that respect the day</h3><p>Reminders are optional and per person: "Δεκατιανό hasn't been logged" goes only to whoever is with him at that time. That's the teacher on school days and the parents otherwise. There are quiet hours at night.</p></div>
+   <div class="card"><h3>If an app-store version is needed later</h3><p>The same code can be wrapped for the App Store and Play Store with a tool such as Capacitor. That would add home-screen widgets and a watch app, without a rewrite.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="analytics">
+ <div class="in">
+  <h2>Group by any attribute, in one sentence</h2>
+  <p class="lead">Insights use a sentence builder: <b>Δείξε [measure] για [tracker] ανά [attribute] στις [period]</b>. Each bracket is a tappable chip, and common questions are saved as cards.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Question</th><th>Measure</th><th>Grouped by</th><th>Chart</th></tr></thead>
+   <tbody id="qs"></tbody>
+  </table></div>
+  <div class="cols" style="margin-top:22px">
+   <div class="card"><h3>Attributes available for grouping</h3><p>For every entry: day of week, school day or weekend, week, month, time of day, place, who logged it, and day tags such as "sick", "holiday" or "travel". Then each tracker's own fields: meal slot, foods, amount eaten, snack kind, activity type, indoor or outdoor, with whom, duration and mood.</p></div>
+   <div class="card"><h3>Honest numbers</h3><p>Each finding states its sample, such as "με βάση 8 Παρασκευές". With fewer than 4 days in a group, the app shows the data but no conclusion. Days tagged "sick" can be left out with one switch.</p></div>
+   <div class="card"><h3>Export, always free</h3><p>CSV and Excel with one row per entry and one column per attribute, ready for a pivot table. JSON for a full backup. A one-page PDF for the paediatrician. Exports follow the current filters, so "last 3 months of lunches" is one tap.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="research">
+ <div class="in">
+  <h2>Research: problems this design avoids</h2>
+  <p class="lead">From reviews of Huckleberry, Baby Tracker, Glow Baby, Sprout, Baby Daybook, Brightwheel and Tadpoles, covered in more detail in version 1.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Problem seen in reviews</th><th>Where</th><th>What this design does instead</th></tr></thead>
+   <tbody id="pains"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band alt" id="plan">
+ <div class="in">
+  <h2>Build it in three phases</h2>
+  <div class="steps" id="phases"></div>
+  <h3 style="margin-top:28px">Data model in one line</h3>
+  <p>Every log is one entry: <code>tracker, slot, start, end, attributes{…}, child, logged_by, place, tags, note, photo, history</code>. A "day" runs from wake-up to wake-up, so night sleep is never split at midnight. Family data is stored in the EU and is never used for ads. Teacher access expires when the family removes it or at the end of the school year.</p>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in"><h3>Sources</h3><ul class="t small" id="src"></ul></div>
+</footer>
+
+<script>
+{
+const IC={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+ bowl:'<path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
+ cup:'<path d="M5 8h12v5a6 6 0 0 1-12 0zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2"/>',
+ plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',
+ apple:'<path d="M12 7c-3-2-8-1-8 5 0 5 4 9 6 9 1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 6-4 6-9 0-6-5-7-8-5zM12 7c0-2 1-4 3-4"/>',
+ cookie:'<circle cx="12" cy="12" r="9"/><path d="M9 9h.01M14 8h.01M15 14h.01M9 15h.01M12 12h.01"/>',
+ ball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ nap:'<path d="M4 18h16M6 18v-5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v5M14 4h4l-4 4h4"/>',
+ drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+ tooth:'<path d="M7 3c-2 0-3 2-3 4 0 3 1 4 1.5 7S6 21 8 21s2-5 4-5 2 5 4 5 2-4 2.5-7S20 10 20 7c0-2-1-4-3-4-2 0-3 1-5 1S9 3 7 3z"/>',
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/>',
+ heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'
+};
+const C={wake:'var(--wake)',sleep:'var(--sleep)',meal:'var(--meal)',snack:'var(--snack)',act:'var(--act)',mood:'var(--mood)',potty:'var(--potty)',teeth:'var(--teeth)',health:'var(--health)',grey:'#8a86a0'};
+const ico=(k,c)=>`<div class="ic" style="background:${C[c]||c}"><svg viewBox="0 0 24 24">${IC[k]}</svg></div>`;
+const tile=(k,c,t,s,cls='')=>`<div class="tile ${cls}">${ico(k,c)}${t}${s?`<small>${s}</small>`:''}</div>`;
+const sb=(t='07:42')=>`<div class="sb"><span>${t}</span><span>5G ▮▮▮</span></div>`;
+const who='<div class="who"><span style="background:#2747b8">Μ</span><span style="background:#e5559a">Μ</span><span style="background:#13a89e">Ε</span></div>';
+const head=(sub)=>`<div class="top"><div class="row"><div class="kid"><div class="av">Ν</div>Νίκος<span class="small" style="font-weight:600">${sub||'4 ετών'}</span></div>${who}</div></div>`;
+const tabs=on=>`<div class="tab">${['Σήμερα','Ημέρα','Τάσεις','Οικογένεια'].map(t=>`<span class="${t===on?'on':''}">${t}</span>`).join('')}</div>`;
+const amt=(on,col='var(--meal)')=>`<div class="seg">${['Όλο','Πολύ','Μισό','Λίγο','Τίποτα'].map((a,i)=>`<span class="${i===on?'on':''}" style="${i===on?`background:${col}`:''}">${a}</span>`).join('')}</div>`;
+const chips=(a,on=[])=>`<div class="chips">${a.map((c,i)=>`<span class="chip ${on.includes(i)?'on':''}">${c}</span>`).join('')}</div>`;
+const scr=(inner,cls='')=>`<div class="scr ${cls}">${inner}</div>`;
+
+/* --- onboarding --- */
+const s_welcome=scr(`${sb('09:10')}<div class="body" style="padding:30px 20px 0;display:flex;flex-direction:column">
+ <div style="display:flex;gap:6px;margin-bottom:22px">${ico('sun','wake')}${ico('bowl','meal')}${ico('ball','act')}${ico('moon','sleep')}</div>
+ <h3 style="font-size:28px;margin-bottom:10px">Η μέρα του παιδιού σου, με ένα άγγιγμα.</h3>
+ <p style="font-size:14px;color:var(--mut)">Γεύματα, ύπνος, δραστηριότητες. Μαζί με τον/τη σύντροφό σου, τους παππούδες και το σχολείο.</p>
+ <div style="margin-top:auto;padding-bottom:26px"><div class="btn">Δημιουργία οικογένειας</div><div class="btn alt">Έχω κωδικό πρόσκλησης</div><p class="small" style="text-align:center;margin-top:12px;font-size:11px">Είσοδος με email, χωρίς κωδικό πρόσβασης</p></div></div>`);
+const s_child=scr(`${sb('09:11')}<div class="top"><span class="small">Βήμα 1 από 3</span><h3 style="margin:4px 0 0;font-size:22px">Για ποιο παιδί;</h3></div><div class="body">
+ <div style="display:flex;justify-content:center;margin:6px 0 14px"><div class="av" style="width:72px;height:72px;font-size:28px">Ν</div></div>
+ <div class="field"><small>Όνομα</small>Νίκος</div><div class="field"><small>Ημερομηνία γέννησης</small>14/09/2022</div>
+ <div class="lbl">Πού πηγαίνει τις καθημερινές;</div>${chips(['Νηπιαγωγείο','Παιδικός σταθμός','Μένει σπίτι'],[0])}
+ <div class="lbl">Ωράριο σχολείου</div>${chips(['08:00 – 13:00','08:00 – 16:00','Άλλο'],[1])}
+ <p class="small" style="font-size:11.5px;margin-top:12px">Με το ωράριο, η εφαρμογή ξέρει ποια γεύματα είναι στο σχολείο και ποιος παίρνει τις υπενθυμίσεις.</p>
+ <div class="btn">Συνέχεια</div></div>`);
+const tgs=[['sun','wake','Ξύπνημα','',1],['moon','sleep','Ύπνος','',1],['bowl','meal','5 γεύματα','Πρωινό, Δεκατιανό, Μεσημεριανό, Απογευματινό, Βραδινό',1],['cookie','snack','Σνακ','Ό,τι τρώει ανάμεσα',1],['ball','act','Δραστηριότητες','μαζί και χρόνος οθόνης',1],['smile','mood','Διάθεση','Προτείνεται',1],['nap','sleep','Ξεκούραση','Προτείνεται',0],['drop','potty','Τουαλέτα','',0],['tooth','teeth','Δόντια','',0],['heart','health','Υγεία','Πυρετός, φάρμακα',0]];
+const s_trackers=scr(`${sb('09:12')}<div class="top"><span class="small">Βήμα 2 από 3</span><h3 style="margin:4px 0 0;font-size:22px">Τι θέλεις να καταγράφεις;</h3></div><div class="body">
+ ${tgs.map(t=>`<div class="tg">${ico(t[0],t[1])}<span>${t[2]}${t[3]?`<small>${t[3]}</small>`:''}</span><i class="sw ${t[4]?'on':''}"></i></div>`).join('')}
+ <p class="small" style="font-size:11px;margin-top:8px">Μπορείς να φτιάξεις και δικά σου, π.χ. «Βιταμίνες».</p></div>`);
+const s_invite=scr(`${sb('09:13')}<div class="top"><span class="small">Βήμα 3 από 3</span><h3 style="margin:4px 0 0;font-size:22px">Ποιος άλλος φροντίζει τον Νίκο;</h3></div><div class="body">
+ <div class="tg">${ico('users','#2747b8')}<span>Γονέας<small>Πλήρης πρόσβαση</small></span><span class="chip on">Πρόσκληση</span></div>
+ <div class="tg">${ico('users','var(--teeth)')}<span>Παππούδες<small>Απλή οθόνη, μεγάλα κουμπιά</small></span><span class="chip">Πρόσκληση</span></div>
+ <div class="tg">${ico('users','var(--meal)')}<span>Νηπιαγωγός<small>Μόνο ώρες σχολείου</small></span><span class="chip">Πρόσκληση</span></div>
+ <div class="card" style="margin-top:14px;padding:14px;text-align:center;border-radius:16px">
+  <svg viewBox="0 0 70 70" width="110" height="110" aria-label="QR code">${Array.from({length:49},(_,i)=>((i*7)%5<2||i%6===0)?`<rect x="${(i%7)*10}" y="${Math.floor(i/7)*10}" width="9" height="9" rx="1.5" fill="currentColor"/>`:'').join('')}</svg>
+  <div style="font-weight:800;font-size:13px;margin-top:6px">Σκάναρε για να μπεις ως Γονέας</div><div class="small" style="font-size:11px">ή στείλε τον σύνδεσμο · λήγει σε 7 μέρες</div></div>
+ <div class="btn">Τέλος, πάμε!</div></div>`);
+
+/* --- logging --- */
+const s_today=scr(`${sb()}${head()}<div class="body">
+ <div class="sec">Προτείνεται τώρα</div>
+ <div class="grid">${tile('sun','wake','Ξύπνησε','07:05 · Μαρία','done')}${tile('cup','meal','Πρωινό','συνήθως 07:45','sug')}${tile('tooth','teeth','Δόντια','μετά το πρωινό','sug')}</div>
+ <div class="sec">Γεύματα</div>
+ <div class="grid">${tile('apple','meal','Δεκατιανό','10:00 · σχολείο')}${tile('bowl','meal','Μεσημε&shy;ριανό','13:00 · σχολείο')}${tile('plate','meal','Απογευ&shy;ματινό','17:00')}${tile('bowl','meal','Βραδινό','20:00')}${tile('cookie','snack','Σνακ','σήμερα: 0')}${tile('ball','act','Δραστη&shy;ριότητα','')}</div>
+ <div class="sec">Υπόλοιπα</div>
+ <div class="grid">${tile('smile','mood','Διάθεση','')}${tile('moon','sleep','Ύπνος','21:00')}${tile('plus','grey','Άλλο','')}</div>
+ </div><div class="toast"><span>Πρωινό · 07:42</span><span><b>Λεπτομέρειες</b> · Αναίρεση</span></div>${tabs('Σήμερα')}`);
+
+const bgTiles=`<div class="body"><div class="grid" style="opacity:.5">${tile('sun','wake','Ξύπνησε')}${tile('cup','meal','Πρωινό')}${tile('tooth','teeth','Δόντια')}${tile('apple','meal','Δεκατιανό')}${tile('bowl','meal','Μεσημεριανό')}${tile('plate','meal','Απογευματινό')}</div></div><div class="dim"></div>`;
+const s_meal=scr(`${sb()}${head()}${bgTiles}<div class="sheet"><div class="grab"></div>
+ <div class="sh"><h3>Πρωινό</h3><span class="small" style="font-size:11px">Αποθηκεύτηκε ✓</span></div>
+ <div class="lbl">Πότε</div>${chips(['Τώρα','πριν 10′','πριν 30′','Άλλη ώρα…'],[0])}
+ <div class="lbl">Πόσο έφαγε</div>${amt(1)}
+ <div class="lbl">Τι έφαγε · συχνά</div>${chips(['Γιαούρτι','Μπανάνα','Φρυγανιά','Δημητριακά','Αυγό','Γάλα','Μέλι','+ τροφή'],[0,1])}
+ <div class="lbl">Πού</div>${chips(['Σπίτι','Σχολείο','Παππούδες'],[0])}
+ <div class="lbl">Πρόσθεσε</div>${chips(['Φωτογραφία','Σημείωση','Ετικέτα'])}
+ <div class="btn">Έτοιμο</div></div>`);
+
+const s_dup=scr(`${sb('12:52')}${head()}${bgTiles}<div class="sheet"><div class="grab"></div>
+ <div class="sh"><h3>Μεσημεριανό υπάρχει ήδη</h3></div>
+ <div class="tg" style="border:0">${ico('bowl','meal')}<span>Η κ. Κατερίνα το κατέγραψε στις 12:40<small>Μισό · Μακαρόνια, μπρόκολο · Σχολείο</small></span></div>
+ <div class="btn">Πρόσθεσε λεπτομέρειες σε αυτό</div><div class="btn alt">Κι άλλη μερίδα (νέα καταγραφή)</div><div class="btn alt">Άκυρο</div>
+ <p class="small" style="font-size:11px;margin-top:10px">Το βλέπεις επειδή κάποιος άλλος κατέγραψε το ίδιο γεύμα τα τελευταία 60 λεπτά.</p></div>`);
+
+const s_snack=scr(`${sb('16:20')}${head()}${bgTiles}<div class="sheet"><div class="grab"></div>
+ <div class="sh"><h3>Σνακ</h3><span class="small" style="font-size:11px">2ο σήμερα</span></div>
+ <div class="lbl">Πότε</div>${chips(['Τώρα','πριν 10′','πριν 30′','Άλλη ώρα…'],[0])}
+ <div class="lbl">Είδος</div>${chips(['Φρούτο','Γλυκό','Αλμυρό','Ρόφημα','Γαλακτοκομικό'],[1])}
+ <div class="lbl">Τι · συχνά</div>${chips(['Μπισκότα','Κουλούρι','Σοκολάτα','Χυμός','Κράκερ','Παγωτό','+ τροφή'],[0])}
+ <div class="lbl">Ποσότητα</div>${chips(['Λίγο','Κανονικό','Πολύ'],[1])}
+ <div class="lbl">Ποιος το έδωσε</div>${chips(['Μαμά','Μπαμπάς','Γιαγιά','Σχολείο'],[2])}
+ <div class="btn">Έτοιμο</div></div>`);
+
+const s_act=scr(`${sb('18:05')}${head()}${bgTiles}<div class="sheet"><div class="grab"></div>
+ <div class="sh"><h3>Δραστηριότητα</h3></div>
+ <div class="lbl">Τι έκανε</div>${chips(['Παιδική χαρά','Ποδήλατο','Κολύμβηση','Ζωγραφική','Βιβλίο','Τουβλάκια','Μουσική','Βόλτα','Οθόνη / TV','+ νέα'],[0])}
+ <div class="lbl">Διάρκεια</div>${chips(['15′','30′','45′','1 ώρα','Χρονόμετρο ▸'],[3])}
+ <div class="lbl">Με ποιον</div>${chips(['Μαμά','Μπαμπάς','Παππούδες','Φίλοι','Μόνος'],[1,3])}
+ <div class="lbl">Πού</div>${chips(['Έξω','Μέσα'],[0])}
+ <div class="lbl">Πώς πήγε</div>${amt(-1)}
+ <div class="btn">Έτοιμο</div></div>`.replace(/Όλο|Πολύ|Μισό|Λίγο|Τίποτα/g,m=>({'Όλο':'Τέλεια','Πολύ':'Καλά','Μισό':'Οκ','Λίγο':'Δύσκολα','Τίποτα':'Κλάματα'})[m]));
+
+const s_night=scr(`${sb('21:18')}<div class="body" style="padding:24px 20px 0;display:flex;flex-direction:column">
+ <span style="font-weight:700;color:#aaa6e0;font-size:13px">Νίκος · Σάββατο 12/12</span>
+ <h3 style="font-size:28px;margin:6px 0 18px">Καληνύχτα</h3>
+ <div style="background:#22245a;border-radius:20px;padding:16px;text-align:center"><div style="font-size:12px;font-weight:800;color:#aaa6e0">Στο κρεβάτι από</div><div style="font-size:44px;font-weight:800;color:#fff">21:15</div><div style="font-size:12px;color:#aaa6e0;font-weight:700">από Μπάμπη · 25′ αργότερα από το συνηθισμένο</div></div>
+ <div class="lbl" style="color:#aaa6e0">Πότε αποκοιμήθηκε;</div>${chips(['Ακόμα ξύπνιος','σε 10′','σε 20′','σε 30′+'],[0]).replace(/chip on/,'chip on" style="background:#fff;color:#141633')}
+ <div class="lbl" style="color:#aaa6e0">Πριν τον ύπνο</div>${chips(['Μπάνιο ✓','Δόντια ✓','Παραμύθι ✓','Οθόνη'])}
+ <div style="margin-top:auto;padding-bottom:22px"><div class="btn" style="background:#2c2f72;color:#fff">Ξύπνησε τη νύχτα (+1)</div><div class="btn" style="background:var(--sun);color:#1d1b2e">Ξύπνησε για τη μέρα</div><p class="small" style="text-align:center;color:#8f8cc4;margin-top:8px;font-size:11px">Οθόνη σε σκούρα λειτουργία μετά τις 20:00</p></div></div>`,'night');
+
+/* --- review --- */
+const tl=[['07:05','wake','Ξύπνησε','Ύπνος 21:15–07:05 · 9ώ 50′','Μαρία'],['07:42','meal','Πρωινό · πολύ','Γιαούρτι, μπανάνα','Αντώνης'],['07:55','teeth','Δόντια','','Αντώνης'],['10:05','meal','Δεκατιανό · όλο','Μήλο, κουλούρι · Σχολείο','κ. Κατερίνα'],['11:10','mood','Διάθεση · 2/5','«Έκλαψε στο αποχαιρετισμό, ηρέμησε γρήγορα»','κ. Κατερίνα'],['12:40','meal','Μεσημεριανό · μισό','Μακαρόνια, μπρόκολο · Σχολείο','κ. Κατερίνα'],['16:20','snack','Σνακ · γλυκό','Μπισκότα · έδωσε η γιαγιά','Ελένη']];
+const s_day=scr(`${sb('16:45')}${head('Σάββατο 12/12')}<div class="body">
+ <div class="run" style="background:light-dark(#e6f6ea,#16301e)"><span>Δραστηριότητα σε εξέλιξη<br><span class="small" style="font-size:11px">Παιδική χαρά · ξεκίνησε η γιαγιά</span></span><span class="t" style="color:var(--act)">0:25</span><span class="chip on">Τέλος</span></div>
+ <ul class="tl">${tl.map(r=>`<li><time>${r[0]}</time><i style="background:${C[r[1]]}"></i><div><b>${r[2]}</b>${r[3]?`<span class="by">${r[3]}</span><br>`:''}<span class="by">από ${r[4]}</span></div></li>`).join('')}</ul>
+ </div>${tabs('Ημέρα')}`);
+
+const wkD=['Δ','Τ','Τ','Π','Π','Σ','Κ'];
+const mrows=[['Ξύπνημα','wake',[1,1,1,1,1,1,1]],['Πρωινό','meal',[4,3,4,2,3,4,4]],['Δεκατιανό','meal',[4,4,3,4,2,-1,-1]],['Μεσημερ.','meal',[3,2,3,3,1,4,4]],['Απογευμ.','meal',[3,4,0,3,3,4,3]],['Βραδινό','meal',[2,3,3,4,2,3,9]],['Σνακ','snack',[1,2,1,2,3,2,9]],['Οθόνη','act',[1,2,1,1,3,2,9]]];
+const mc=(c,v)=>v===9?'transparent;border:1.5px dashed var(--line)':v===-1?'var(--soft)':v===0?'var(--coral)':`color-mix(in srgb, ${C[c]} ${30+v*17}%, transparent)`;
+const s_week=scr(`${sb('21:40')}<div class="top"><div class="sh"><h3>Εβδομάδα 7–13/12</h3><span class="chip">‹ ›</span></div></div><div class="body">
+ <div class="wk"><span></span>${wkD.map(d=>`<span class="d">${d}</span>`).join('')}${mrows.map(r=>`<span>${r[0]}</span>`+r[2].map(v=>`<i style="background:${mc(r[1],v)}"></i>`).join('')).join('')}</div>
+ <div class="lbl">Βραδινός ύπνος</div>
+ <div class="bars">${[['Δευ',70,'10ώ 05′'],['Τρι',66,'9ώ 50′'],['Τετ',72,'10ώ 15′'],['Πεμ',64,'9ώ 40′'],['Παρ',52,'9ώ 00′'],['Σαβ',68,'9ώ 50′']].map(b=>`<div class="bar"><span>${b[0]}</span><div><i style="width:${b[1]}%"></i></div><span style="font-size:10px">${b[2]}</span></div>`).join('')}</div>
+ <div class="ins">Την Τετάρτη παρέλειψε το απογευματινό (κόκκινο). Πιο έντονο χρώμα σημαίνει ότι έφαγε περισσότερο.</div>
+ </div>${tabs('Ημέρα')}`);
+
+const bars=[['Δευ',72,'10.4'],['Τρι',68,'10.3'],['Τετ',75,'10.5'],['Πεμ',66,'10.2'],['Παρ',50,'9.4'],['Σαβ',90,'10.9'],['Κυρ',84,'10.7']];
+const s_ins=scr(`${sb('21:45')}<div class="top"><h3 style="margin:0;font-size:22px">Τάσεις</h3></div><div class="body">
+ <div class="pivot">Δείξε <u>μέσο όρο</u> για <u>βραδινό ύπνο</u> ανά <u>ημέρα εβδομάδας</u> στις <u>τελευταίες 8 εβδ.</u></div>
+ <div class="bars" style="margin-top:12px">${bars.map(b=>`<div class="bar"><span>${b[0]}</span><div><i style="width:${b[1]}%"></i></div><span>${b[2]}ώ</span></div>`).join('')}</div>
+ <div class="ins">Τις Παρασκευές κοιμάται περίπου 1,5 ώρα λιγότερο από το Σάββατο. Με βάση 8 Παρασκευές.</div>
+ <div class="sec">Αποθηκευμένες ερωτήσεις</div>
+ ${chips(['Μεσημεριανό: σπίτι ή σχολείο','Γλυκά ανά εβδομάδα','Οθόνη και ώρα ύπνου','Ύπνος και διάθεση'])}
+ </div>${tabs('Τάσεις')}`);
+
+const s_exp=scr(`${sb('21:47')}<div class="top"><h3 style="margin:0;font-size:22px">Εξαγωγή</h3></div><div class="body">
+ <div class="lbl">Περίοδος</div>${chips(['Αυτή η εβδ.','Μήνας','3 μήνες','Όλα','Επιλογή…'],[2])}
+ <div class="lbl">Τι</div>${chips(['Όλα','Γεύματα','Σνακ','Ύπνος','Δραστηριότητες'],[0])}
+ <div class="lbl">Μορφή</div>
+ <div class="tg"><span>Excel (.xlsx)<small>Μία γραμμή ανά καταγραφή, έτοιμο για pivot</small></span><i class="sw on"></i></div>
+ <div class="tg"><span>CSV<small>Για οποιοδήποτε πρόγραμμα</small></span><i class="sw"></i></div>
+ <div class="tg"><span>PDF για τον παιδίατρο<small>Σύνοψη μίας σελίδας</small></span><i class="sw"></i></div>
+ <div class="tg"><span>Σύνδεσμος μόνο για ανάγνωση<small>Λήγει σε 14 μέρες</small></span><i class="sw"></i></div>
+ <div class="btn">Εξαγωγή 1.284 καταγραφών</div>
+ <p class="small" style="font-size:11px;text-align:center;margin-top:8px">Η εξαγωγή είναι πάντα δωρεάν.</p></div>`);
+
+/* --- family & school --- */
+const ppl=[['Μ','#2747b8','Αντώνης','Εσύ · όλα','Γονέας'],['Μ','#e5559a','Μαρία','Όλα','Γονέας'],['Ε','#13a89e','Γιαγιά Ελένη','Καταγράφει · βλέπει 7 μέρες','Παππούδες'],['Κ','#ff7a45','κ. Κατερίνα','Γεύματα, σνακ, δραστηρ., διάθεση · Δευ–Παρ 08–16','Νηπιαγωγός'],['Α','#8a86a0','Άννα (μαμά του Λέο)','Μόνο εβδομαδιαία σύνοψη','Επισκέπτης']];
+const s_family=scr(`${sb('10:02')}<div class="top"><h3 style="margin:0;font-size:22px">Οικογένεια</h3><span class="small" style="font-size:11.5px">Νίκος · 5 άτομα</span></div><div class="body">
+ ${ppl.map(p=>`<div class="pp"><div class="av" style="background:${p[1]}">${p[0]}</div><div><b>${p[2]}</b>${p[3]}</div><span class="role">${p[4]}</span></div>`).join('')}
+ <div class="btn">Πρόσκληση με σύνδεσμο ή QR</div><div class="btn alt">Σύνδεση με τάξη (κωδικός)</div>
+ </div>${tabs('Οικογένεια')}`);
+
+const kids=[['Ν','Νίκος','κοιμήθηκε 9ώ 50′ · πρωινό: πολύ',[1,1,0]],['Λ','Λέο','κοιμήθηκε 10ώ 30′ · πρωινό: λίγο',[1,1,0]],['Ε','Ελπίδα','κοιμήθηκε 8ώ 40′ · χωρίς πρωινό',[1,0,0]],['Α','Άρης','—',[1,1,0]],['Σ','Σοφία','κοιμήθηκε 10ώ 10′ · πρωινό: όλο',[1,1,0]]];
+const s_class=scr(`${sb('10:05')}<div class="top" style="background:var(--meal);color:#fff;padding:12px 16px"><div class="sh"><h3 style="color:#fff">Πεταλούδες</h3><span style="font-weight:800;font-size:12px">5 από 14 παιδιά</span></div><span style="font-size:11.5px;font-weight:700">Βλέπεις μόνο παιδιά που σε προσκάλεσαν οι γονείς τους</span></div><div class="body" style="padding-top:10px">
+ <div class="lbl" style="margin-top:0">Για όλη την τάξη</div>
+ <div class="grid">${tile('apple','meal','Δεκατιανό','όλοι','sug')}${tile('bowl','meal','Μεσημεριανό','13:00')}${tile('ball','act','Δραστη&shy;ριότητα','')}</div>
+ <div class="lbl">Παιδιά · Ηλίας, Ηλέκτρα σήμερα απόντες</div>
+ ${kids.map(k=>`<div class="kidrow"><div class="av">${k[0]}</div><div>${k[1]}<small>${k[2]}</small></div><span class="dots">${k[3].map(v=>`<i style="${v?'background:var(--meal)':''}"></i>`).join('')}</span></div>`).join('')}
+ </div>${tabs('').replace('Σήμερα','Τάξη').replace('Οικογένεια','Σημειώσεις')}`);
+
+const bk=[['Νίκος',0],['Λέο',0],['Ελπίδα',3],['Άρης',0],['Σοφία',1]];
+const s_bulk=scr(`${sb('10:15')}<div class="top"><div class="sh"><h3>Δεκατιανό · 5 παιδιά</h3><span class="small" style="font-size:11px">10:15</span></div></div><div class="body">
+ <div class="lbl" style="margin-top:0">Τι σερβιρίστηκε</div>${chips(['Μήλο','Κουλούρι','Γιαούρτι','Κράκερ','+'],[0,1])}
+ <div class="lbl">Για όλους</div>${amt(0)}
+ <div class="lbl">Αλλάζεις μόνο όποιον έφαγε διαφορετικά</div>
+ ${bk.map(k=>`<div class="mini"><span>${k[0]}</span><div class="seg">${['Ό','Π','Μ','Λ','Τ'].map((a,i)=>`<span style="${i===k[1]?'background:var(--meal);color:#fff':''}">${a}</span>`).join('')}</div></div>`).join('')}
+ <div class="btn">Καταχώριση για 5 παιδιά</div>
+ <p class="small" style="font-size:11px;text-align:center;margin-top:8px">Οι γονείς το βλέπουν αμέσως</p></div>`);
+
+
+/* --- therapy support (phase 3) --- */
+C.ot='#0f8b8d';C.speech='#3d6fd8';C.psych='#b0569f';
+const s_tex=scr(`${sb('17:40')}${head()}<div class="body">
+ <div class="sec">Γεύματα</div>
+ <div class="grid">${tile('apple','meal','Δεκατιανό','10:05 · σχολείο','done')}${tile('bowl','meal','Μεσημε&shy;ριανό','12:40 · σχολείο','done')}${tile('plate','meal','Απογευ&shy;ματινό','17:00','sug')}</div>
+ <div class="sec">Ασκήσεις · αυτή την εβδομάδα</div>
+ <div class="grid">${tile('users','ot','Κουμπιά στη ζακέτα','2/5 · Εργοθερ.')}${tile('smile','speech','Προτάσεις 3 λέξεων','3/5 · Λογοθερ.','sug')}${tile('book','ot','Ψαλίδι σε γραμμή','1/3 · Εργοθερ.')}</div>
+ <div class="sec">Έγιναν</div>
+ <div class="grid">${tile('drop','speech','Ήχος /σ/ με καθρέφτη','5/5','done')}${tile('plus','grey','Παρατήρηση','Λόγος, Αισθ.')}</div>
+ </div><div class="toast"><span>Προτάσεις 3 λέξεων · 17:40</span><span><b>Λεπτομέρειες</b> · Αναίρεση</span></div>${tabs('Σήμερα')}`);
+
+const help5=(on,col)=>`<div class="seg">${['Μόνος','Υπόδειξη','Δείξιμο','Βοήθεια','Όχι'].map((a,i)=>`<span class="${i===on?'on':''}" style="${i===on?`background:${col}`:''}">${a}</span>`).join('')}</div>`;
+const s_prac=scr(`${sb('17:41')}${head()}${bgTiles}<div class="sheet"><div class="grab"></div>
+ <div class="sh"><h3>Προτάσεις 3 λέξεων</h3><span class="small" style="font-size:11px">Αποθηκεύτηκε ✓</span></div>
+ <div class="small" style="font-size:11.5px;margin-top:4px">Στόχος λογοθεραπείας · κ. Μαρία</div>
+ <div class="lbl">Επίπεδο βοήθειας</div>${help5(2,C.speech)}
+ <div class="lbl">Πόσες προτάσεις</div>${chips(['1','2','3','4','5','6+'],[3])}
+ <div class="lbl">Πώς πήγε</div>${amt(1,C.speech).replace(/Όλο|Πολύ|Μισό|Λίγο|Τίποτα/g,m=>({'Όλο':'Τέλεια','Πολύ':'Καλά','Μισό':'Οκ','Λίγο':'Δύσκολα','Τίποτα':'Κλάματα'})[m])}
+ <div class="lbl">Σημείωση</div><div class="field" style="font-weight:600">«Θέλω κόκκινο αυτοκίνητο» στο παιχνίδι</div>
+ <div class="btn alt">Δες οδηγίες</div><div class="btn">Έτοιμο</div></div>`);
+
+const s_goal=scr(`${sb('11:02')}<div class="top" style="background:${C.speech};color:#fff;padding:12px 16px"><div class="sh"><h3 style="color:#fff">Νίκος · Λογοθεραπεία</h3></div><span style="font-size:11.5px;font-weight:700">κ. Μαρία · πρόσβαση έως 30/06</span></div><div class="body" style="padding-top:10px">
+ <div class="field"><small>Στόχος</small>Να λέει προτάσεις 3 λέξεων</div>
+ <div class="field"><small>Αφετηρία</small>Προτάσεις 1–2 λέξεων</div>
+ <div class="field"><small>Μέτρηση · Επανεξέταση</small>Επίπεδο βοήθειας · 15/02</div>
+ <div class="lbl">Ασκήσεις για το σπίτι</div>
+ <div class="tg">${ico('smile',C.speech)}<span>Περιγραφή εικόνας με 3 λέξεις<small>5 φορές/εβδ. · απόγευμα · Γονείς</small></span><span class="chip">✎</span></div>
+ <div class="tg">${ico('book',C.speech)}<span>Βιβλίο: «Τι κάνει;»<small>3 φορές/εβδ. · Γονείς, Νηπιαγωγός</small></span><span class="chip">✎</span></div>
+ <div class="btn">+ Νέα άσκηση</div>
+ <p class="small" style="font-size:11px;margin-top:10px">Οι οδηγίες γράφονται από τον/την ειδικό. Η εφαρμογή δεν δίνει συμβουλές.</p></div>`);
+
+const s_rep=scr(`${sb('09:30')}<div class="top"><h3 style="margin:0;font-size:20px">Αναφορά για τη συνεδρία</h3><span class="small" style="font-size:11px">Λογοθεραπεία · 12/01 – 19/01</span></div><div class="body">
+ <div class="ins" style="margin-top:0;background:light-dark(#fff1c7,#3a3216)">Ερώτηση γονέων: «Να τον διορθώνουμε όταν λέει "θάλασα";»</div>
+ <div class="lbl">Προτάσεις 3 λέξεων · έγινε 4 από 5</div>
+ <div class="bars">${[['Δευ',50],['Τρι',50],['Πεμ',75],['Σαβ',75]].map(b=>`<div class="bar"><span>${b[0]}</span><div><i style="width:${b[1]}%;background:${C.speech}"></i></div><span style="font-size:10px">${b[1]>60?'Υπόδ.':'Δείξ.'}</span></div>`).join('')}</div>
+ <div class="lbl">Νέες λέξεις (7)</div>${chips(['φεγγάρι','σκάλα','πυροσβέστης','κουτάλι','+3'])}
+ <div class="lbl">Μοιράζεται η οικογένεια</div>
+ <div class="small" style="font-size:12px;color:var(--ink);font-weight:700">Ύπνος: 10ώ 05′ κατά μέσο όρο · 1 μέρα άρρωστος</div>
+ <div class="btn">Εκτύπωση / PDF</div>
+ <p class="small" style="font-size:10.5px;margin-top:8px">Βλέπει μόνο: τους στόχους της, το πακέτο «Λόγος», ύπνο (30 μέρες).</p></div>`);
+
+const s_team=scr(`${sb('20:10')}<div class="top"><h3 style="margin:0;font-size:22px">Ομάδα φροντίδας</h3><span class="small" style="font-size:11.5px">Νίκος</span></div><div class="body">
+ <div class="pp"><div class="av" style="background:${C.speech}">Μ</div><div><b>κ. Μαρία</b>Λογοθεραπεία · Λόγος, ύπνος 30 μέρες<br>Τελευταία προβολή: 19/01, 09:30</div><span class="role">έως 30/06</span></div>
+ <div class="pp"><div class="av" style="background:${C.ot}">Γ</div><div><b>κ. Γιώργος</b>Εργοθεραπεία · Εργοθερ., γεύματα 30 μέρες<br>Τελευταία προβολή: 16/01, 18:05</div><span class="role">έως 31/05</span></div>
+ <div class="tg"><span>Κοινή ομάδα φροντίδας<small>Οι ειδικοί βλέπουν ο ένας τους στόχους του άλλου</small></span><i class="sw"></i></div>
+ <div class="btn">+ Πρόσκληση ειδικού</div>
+ <div class="lbl">Οι νηπιαγωγοί και οι παππούδες βλέπουν μόνο τις ασκήσεις που τους μοιράζεσαι, ποτέ τους στόχους ή τις σημειώσεις.</div></div>${tabs('Οικογένεια')}`);
+
+const s_abc=scr(`${sb('19:12')}${head()}${bgTiles}<div class="sheet"><div class="grab"></div>
+ <div class="sh"><h3>Δύσκολη στιγμή</h3></div>
+ <div class="lbl">Πριν</div>${chips(['Τέλος παιχνιδιού','Κούραση','Πείνα','Όχι σε κάτι','Θόρυβος'],[0])}
+ <div class="lbl">Τι έγινε</div>${chips(['Κλάμα','Φωνές','Πέταξε πράγματα','Ξάπλωσε κάτω'],[0,1])}
+ <div class="lbl">Μετά</div>${chips(['Αγκαλιά','Γωνιά ηρεμίας','Ανάσες','Αγνόηση'],[1])}
+ <div class="lbl">Ένταση</div>${amt(2,C.psych).replace(/Όλο|Πολύ|Μισό|Λίγο|Τίποτα/g,m=>({'Όλο':'1','Πολύ':'2','Μισό':'3','Λίγο':'4','Τίποτα':'5'})[m])}
+ <div class="lbl">Διάρκεια</div>${chips(['<5′','5–10′','10–20′','20′+'],[1])}
+ <div class="btn">Έτοιμο</div></div>`);
+
+const flows=[
+ ['Getting started','Create a family, add the child, choose trackers and invite people, in about a minute.',[[s_welcome,'Welcome','Two clear doors: start a family, or join one with an invite. Sign-in is by email link, so there are no passwords for grandparents to forget.'],[s_child,'Child and school hours','School hours tell the app which meals happen at school, who gets reminders and when the teacher can log.'],[s_trackers,'Choose trackers','The trackers you named are on. The suggested ones are one switch away. Custom trackers come later from settings.'],[s_invite,'Invite caregivers','Each role shows what it allows in plain words. A QR code makes it easy to add a grandparent sitting next to you.']]],
+ ['Logging','Every entry saves on the first tap. Details are always optional and come after.',[[s_today,'Σήμερα (Today)','The five meals are always in the same place. Done tiles get a tick, and suggested tiles get a yellow ring. Tapping Πρωινό saves it, and the toast offers Details or Undo.'],[s_meal,'Meal details','Time chips, a 5-step amount, frequent foods for this meal slot, place, and photo or note. The entry already exists, so closing the sheet loses nothing.'],[s_snack,'Snack','Logged as many times as needed. Kind (sweet, fruit, salty) and who gave it make "sweets from grandma" visible over time.'],[s_act,'Activity','Type, duration or a running timer, with whom, indoor or outdoor, and how it went. Screen time is an activity type, so it’s counted in minutes.'],[s_night,'Bedtime, night theme','Dark and calm after 20:00. It records time in bed and when he fell asleep, and the bedtime routine is ticked in one tap each. "Ξύπνησε" in the morning closes the night.'],[s_dup,'Two people, one meal','If the teacher already logged lunch, a parent tapping it gets a choice instead of a duplicate. Nothing is ever blocked.']]],
+ ['Looking back','Live day, a week at a glance, and answers to "why" questions.',[[s_day,'Ημέρα (Day)','One live timeline for everyone, showing who logged what. A running activity timer started by grandma shows on every phone.'],[s_week,'Week at a glance','Each meal slot by day: deeper colour means he ate more, red means skipped, grey means not applicable (no school snack on weekends).'],[s_ins,'Τάσεις (Insights)','The sentence builder answers group-by questions in four taps and states the sample behind every finding.'],[s_exp,'Export','Excel, CSV, a PDF for the paediatrician or a read-only link, filtered by period and tracker. Always free.']]],
+ ['Family and school','Roles in plain words, and a class view built for bulk entry.',[[s_family,'Οικογένεια (Family)','Everyone’s role and scope in one line each. Parents also connect to a kindergarten class from here with a code.'],[s_class,'Teacher: class view','One account for the teacher, showing only children whose families invited them, each with a line of home context. Dots show today’s school meals.'],[s_bulk,'Teacher: bulk entry','Log Δεκατιανό for everyone as "Όλο", then change only the exceptions. Five children take about 4 taps instead of 25.']]],
+ ['Therapy support (Phase 3)','Occupational, speech and other specialists, invited by the parents like a teacher. Home exercises become one-tap tiles; specialists see only what parents allow.',[[s_tex,'Ασκήσεις on Today','Home exercises from the specialists appear under the meals, in the specialist colour, with weekly progress. Tap = done. Nothing turns red if a day is skipped.'],[s_prac,'Practice details','How much help he needed (the standard measure in therapy), a count, how it went and a note. Instructions from the specialist are one tap away.'],[s_goal,'Specialist: goal and exercises','The specialist writes the goal, the starting point and the home exercises, and chooses who sees each one, for example the teacher too.'],[s_abc,'Observation pack: behaviour','For a psychologist or special educator: what happened before, during and after a hard moment, in taps. It can then be grouped by sleep, like any other entry.'],[s_rep,'Report before the session','Parents\u2019 questions first, then practice done vs planned with the help trend, new words, and only the daily context the family shared. Printable.'],[s_team,'Ομάδα φροντίδας (care team)','Parents see each specialist\u2019s exact access, expiry and when they last looked, and decide whether specialists see each other\u2019s goals.']]]
+];
+document.getElementById('flows').innerHTML=flows.map((f,fi)=>`<div class="flowh"><div><h3>${f[0]}</h3><p class="mut" style="margin:6px 0 0">${f[1]}</p></div><div class="gnav"><button type="button" data-g="${fi}" data-d="-1" aria-label="Previous screen">‹</button><button type="button" data-g="${fi}" data-d="1" aria-label="Next screen">›</button></div></div><div class="gal" id="gal${fi}" tabindex="0" aria-label="${f[0]} screens">${f[2].map(s=>`<figure><div class="ph">${s[0]}</div><figcaption><b>${s[1]}</b>${s[2]}</figcaption></figure>`).join('')}</div>`).join('');
+document.getElementById('hero-phone').innerHTML=`<div class="ph" style="margin-left:auto">${s_today}</div>`;
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const go=(g,d)=>{const el=document.getElementById('gal'+g);el.scrollBy({left:d*(el.querySelector('figure').offsetWidth+28),behavior:rm})};
+document.querySelectorAll('.gnav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.g,+b.dataset.d)));
+document.querySelectorAll('.gal').forEach((el,i)=>el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i,1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i,-1)}}));
+
+const dec=[['Both: for our family and for other families','Each family gets a private space. Sign-up, invites and class codes are designed from the start. Other parents can join as guests to see a summary you share, or start their own family.'],['Greek','The whole interface and copy is in Greek, with Greek meal names, 24-hour time and Monday-first weeks. Text lives in translation files so English can be added later.'],['Wake-up, sleep, meals (at least 5), snacks, activities','Five fixed meal slots with usual times, snacks as unlimited extras, activities with type and duration. I suggest six optional trackers, with mood the most useful.'],['Teachers log entries','A teacher account with a class view and bulk entry, where each family controls which trackers and hours the teacher can use.']];
+document.getElementById('dec').innerHTML=dec.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('');
+
+const dp=[['07:00','sun','wake','Ξύπνημα','One tap, closes the night'],['07:45','cup','meal','Πρωινό','Usually at home'],['10:00','apple','meal','Δεκατιανό','Usually at school, logged by the teacher'],['13:00','bowl','meal','Μεσημεριανό','School or home, depending on hours'],['any time','cookie','snack','Σνακ','Extra, any number of times','extra'],['17:00','plate','meal','Απογευματινό','Often at the grandparents'],['any time','ball','act','Δραστηριότητα','Type, duration, with whom; screen time too','extra'],['20:00','bowl','meal','Βραδινό','Usually at home'],['21:00','moon','sleep','Ύπνος','Time in bed, falling asleep, night wakings']];
+document.getElementById('dayplan').innerHTML=dp.map(d=>`<div class="slot ${d[5]||''}"><time>${d[0]}</time>${ico(d[1],d[2])}<div><b>${d[3]}</b><span>${d[4]}</span></div></div>`).join('');
+
+const sw=[['wake','Ξύπνημα','#f29d00'],['sleep','Ύπνος, ξεκούραση','#6a5ae0'],['meal','Γεύματα','#ff7a45'],['snack','Σνακ','#e0a100'],['act','Δραστηριότητες','#2fa84f'],['mood','Διάθεση','#e5559a'],['potty','Τουαλέτα','#2e96f0'],['teeth','Δόντια','#13a89e'],['health','Υγεία','#e0453a']];
+document.getElementById('swatches').innerHTML=sw.map(s=>`<div><i style="background:${C[s[0]]}"></i><span>${s[1]}<small>${s[2]}</small></span></div>`).join('');
+
+document.getElementById('comps').innerHTML=[
+ ['Tile states',`<div class="states"><figure>${tile('bowl','meal','Μεσημ.','13:00')}Waiting</figure><figure>${tile('cup','meal','Πρωινό','07:45','sug')}Suggested</figure><figure>${tile('sun','wake','Ξύπνησε','07:05','done')}Done</figure><figure>${tile('plate','meal','Απογ.','πέρασε 1ώ','miss')}Missed</figure></div><p class="small" style="margin-top:10px">Long-press any tile to open details without saving first.</p>`],
+ ['Toast with undo',`<div style="position:relative;height:56px"><div class="toast" style="bottom:0;left:0;right:0">Πρωινό · 07:42<span><b>Λεπτομέρειες</b> · Αναίρεση</span></div></div><p class="small" style="margin-top:10px">Stays 5 seconds. Undo removes the entry for everyone.</p>`],
+ ['Amount scale',`${amt(2)}<p class="small" style="margin-top:10px">Five steps, from Όλο to Τίποτα, the same everywhere so meals can be compared and averaged.</p>`],
+ ['Running timer',`<div class="run"><span>Ύπνος σε εξέλιξη<br><span class="small" style="font-size:11px">ξεκίνησε η Μαρία</span></span><span class="t">0:42</span><span class="chip on">Τέλος</span></div><p class="small">Pinned to the top of every screen on every device while running.</p>`]
+].map(c=>`<div><h3>${c[0]}</h3>${c[1]}</div>`).join('');
+
+const Y='<span class="yes">Yes</span>',L=t=>`<span class="part">${t}</span>`,N='<span class="no">No</span>';
+const mx=[['Log entries',Y,Y,Y,L('Chosen trackers, school hours'),N],['See the timeline',Y,Y,L('Last 7 days'),L('Today, school hours'),N],['See insights',Y,Y,N,N,L('Shared summary')],['Edit others\' entries',Y,Y,L('Own only'),L('Own only'),N],['Invite people, connect a class',Y,Y,N,N,N],['Export data',Y,Y,N,N,N],['Delete the family',Y,N,N,N,N]];
+document.getElementById('matrix').innerHTML=mx.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('');
+
+document.getElementById('bulk').innerHTML=[['Pick the meal','Δεκατιανό for the class, foods served chosen once.','1–2 taps'],['Set the usual amount','"Όλο" applies to every child present. Absent children are skipped.','1 tap'],['Fix the exceptions','Change only the 1 or 2 children who ate less.','1 tap each'],['Save for all','Each family sees it in their own timeline right away.','1 tap']].map(s=>`<div class="step" style="color:var(--ink)"><em>${s[2]}</em><b>${s[0]}</b>${s[1]}</div>`).join('');
+
+const qs=[['Does he eat better at home or at school?','Average amount eaten','Place','Bars'],['How many sweets per week, and from whom?','Count of sweet snacks','Week, who gave it','Stacked bars'],['Does screen time push bedtime later?','Average bedtime','Screen time over or under 1 h','Two groups'],['Does a short night mean a hard day?','Average mood','Night sleep under or over 10 h','Two groups'],['Which lunches does he finish?','Share of Όλο or Πολύ','Food','Ranked list'],['Does he sleep less on certain days?','Average night sleep','Day of week','Bars'],['Is outdoor time growing?','Total outdoor minutes','Week','Line']];
+document.getElementById('qs').innerHTML=qs.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const pains=[['Logs don\'t reach the other parent right away, or need a fiddly sync setup','Huckleberry, Baby Tracker, Glow Baby, Baby Daybook','Live sync by default, invites by link or QR'],['Too many taps, dense screens, ads in the way','Baby Daybook, Huckleberry, Baby Tracker','One tap saves, big tiles, no ads'],['Data lost when changing phones','Sprout, Baby Daybook','The server holds everything'],['Charts and export behind a paywall, or export only as PDF','Glow Baby, Sprout, Baby Tracker','Excel, CSV and JSON export always free'],['Daycare reports once a day, no real-time updates','Tadpoles, Brightwheel','The teacher logs into the same live timeline'],['Fixed categories','Huckleberry','Custom trackers with fields you can group by'],['Night sleep split across midnight','Baby Tracker','Days run from wake-up to wake-up']];
+document.getElementById('pains').innerHTML=pains.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+document.getElementById('phases').innerHTML=[['Phase 1 · Your family','Greek interface, Today grid with 5 meals, snacks, activities, sleep and wake, detail sheets, day timeline, live sync, offline, install guide, invites for parents and grandparents, CSV export.','about 4–6 weeks for one developer'],['Phase 2 · School and insights','Teacher account with class view and bulk entry, week view, sentence-builder insights, optional trackers, reminders, Excel and PDF export.','after a month of real use'],['Phase 3 · Other families','Self-serve sign-up, class codes, guest summaries, English, custom trackers, optional app-store wrap.','once Phase 2 sticks']].map(p=>`<div class="step"><em>${p[2]}</em><b>${p[0]}</b>${p[1]}</div>`).join('');
+
+const days=['Δευ','Τρι','Τετ','Πεμ','Παρ','Σαβ','Κυρ'];
+const weeks=[[3,3,4,2,1,4,4],[4,3,3,3,2,4,3],[2,4,3,3,1,3,4],[3,3,4,4,2,4,4]];
+const col=v=>['#e0453a','#ff7a45','#e0a100','#7cb518','#2fa84f'][v];
+const lv=['Τίποτα','Λίγο','Μισό','Πολύ','Όλο'];
+document.getElementById('desk').innerHTML=`<div class="bar0"><i></i><i></i><i></i></div><div class="wgrid"><div class="wside">
+ <div class="lbl" style="margin-top:0">Καταγραφή</div>${chips(['Μεσημεριανό','Βραδινό','Σνακ','Ύπνος'],[0])}
+ <div class="lbl">Μέτρο</div>${chips(['Πόσο έφαγε','Πλήθος','Ώρα'],[0])}
+ <div class="lbl">Ανά</div>${chips(['Ημέρα εβδομάδας','Πού','Τροφή','Ποιος','Ετικέτα'],[0])}
+ <div class="lbl">Φίλτρο</div>${chips(['4 εβδομάδες','Χωρίς ημέρες ασθένειας'],[0,1])}
+ <div class="btn">Εξαγωγή αυτής της προβολής</div></div>
+ <div class="wmain"><h3>Μεσημεριανό ανά ημέρα εβδομάδας</h3><p class="small">Each cell is one lunch, coloured by how much he ate. Sample data.</p>
+ <div class="scroll"><div class="heat" style="min-width:420px"><span class="h"></span>${days.map(d=>`<span class="h">${d}</span>`).join('')}${weeks.map((w,i)=>`<span class="h">Εβδ ${i+1}</span>`+w.map(v=>`<span style="background:${col(v)}">${lv[v]}</span>`).join('')).join('')}</div></div>
+ <div class="legend" style="margin-top:14px">${lv.map((l,i)=>`<span><i style="background:${col(i)}"></i>${l}</span>`).join('')}</div>
+ <div class="ins">Οι Παρασκευές στο σχολείο είναι τα πιο αδύναμα μεσημεριανά του και τις 4 εβδομάδες. Τα Σαββατοκύριακα στο σπίτι τρώει σχεδόν πάντα «Πολύ» ή «Όλο».</div></div></div>`;
+
+const src=[['Unstar: baby tracker apps ranked by complaints, 2026','https://unstar.app/blog/huckleberry-baby-tracker-sprout-glow-baby-daybook-baby-tracker-apps-ranked-2026'],['Huckleberry user reviews (JustUseApp)','https://justuseapp.com/en/app/1169136078/huckleberry-baby-child/reviews'],['Baby Tracker user reviews (JustUseApp)','https://justuseapp.com/en/app/779656557/baby-tracker-newborn-log/reviews'],['Brightwheel user reviews (JustUseApp)','https://justuseapp.com/en/app/902823296/brightwheel-child-care-app/reviews'],['Tadpoles Parent user reviews (JustUseApp)','https://justuseapp.com/en/app/428376881/tadpoles-parent/reviews'],['MagicBell: PWA iOS limitations guide, 2026','https://www.magicbell.com/blog/pwa-ios-limitations-safari-support-complete-guide'],['MacRumors: Apple walks back disabling EU home-screen web apps, March 2024','https://www.macrumors.com/2024/03/01/apple-walks-back-decision-to-disable-eu-web-apps/']];
+document.getElementById('src').innerHTML=src.map(s=>`<li><a href="${s[1]}">${s[0]}</a></li>`).join('');
+}
+</script>
+</body>
+</html>

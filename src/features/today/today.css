@@ -1,0 +1,329 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.today {
+  gap: var(--s-3);
+  /* room for the toast, so it never covers the last tiles */
+  padding-bottom: 88px;
+}
+.today__child {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* The top of Today: whose day, what time of it, how the meals stand. */
+.hero {
+  --hero-a: var(--brand);
+  --hero-b: var(--t-sleep);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
+  box-shadow: 0 14px 30px -16px var(--hero-b);
+  color: #fff;
+}
+.hero--morning {
+  --hero-a: color-mix(in srgb, var(--coral) 68%, var(--night));
+  --hero-b: color-mix(in srgb, var(--t-mood) 68%, var(--night));
+}
+.hero--evening {
+  --hero-a: color-mix(in srgb, var(--t-sleep) 62%, var(--night));
+  --hero-b: var(--night);
+}
+/* a sun low in the corner, or a moon */
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+}
+.hero::before {
+  top: -46px;
+  right: -30px;
+  width: 140px;
+  height: 140px;
+  background: color-mix(in srgb, var(--sun) 24%, transparent);
+}
+.hero::after {
+  top: -14px;
+  right: 2px;
+  width: 76px;
+  height: 76px;
+  background: color-mix(in srgb, var(--sun) 55%, transparent);
+}
+.hero--evening::after {
+  top: 14px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  background: none;
+  box-shadow: -11px 9px 0 0 var(--sun);
+  transform: translate(11px, -9px);
+}
+.hero__who {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.hero .avatar {
+  width: 58px;
+  height: 58px;
+  font-size: 24px;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 85%);
+}
+.hero__name {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+.hero__name strong {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.hero__meals {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: 12px;
+  font-weight: 800;
+}
+.hero__bar {
+  display: flex;
+  flex: 1;
+  gap: var(--s-1);
+}
+.hero__bar span {
+  flex: 1;
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 28%);
+  transition: background-color 0.4s;
+}
+.hero__bar span.is-done {
+  background: var(--sun);
+}
+
+.page .today__section h2 {
+  margin: var(--s-1) 0 var(--s-2);
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+@media (min-width: 600px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 116px;
+  padding: var(--s-3) var(--s-1) var(--s-2);
+  border: 1px solid color-mix(in srgb, var(--c) 24%, var(--line));
+  border-radius: var(--r-lg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c) 13%, var(--card)),
+    var(--card) 72%
+  );
+  box-shadow: var(--shadow-1);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  hyphens: manual;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform 0.14s var(--spring),
+    box-shadow 0.2s;
+}
+.tile:active {
+  transform: scale(0.93);
+}
+@media (hover: hover) {
+  .tile:hover {
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
+  }
+}
+.tile__icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin-bottom: var(--s-2);
+  border-radius: 17px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c) 60%);
+  box-shadow: 0 8px 14px -7px var(--c);
+}
+.tile__icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tile small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.tile--suggested {
+  outline: 3px solid var(--sun);
+  outline-offset: -1px;
+}
+/* a ring that spreads and fades: only size and opacity change, so it is cheap to run */
+.tile--suggested::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--sun);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: ring 2.4s ease-out infinite;
+}
+.tile--done {
+  border-color: color-mix(in srgb, var(--c) 45%, var(--line));
+  background: color-mix(in srgb, var(--c) 15%, var(--card));
+  box-shadow: none;
+}
+.tile--done small {
+  color: var(--ink);
+}
+.tile--done .tile__icon {
+  box-shadow: none;
+  opacity: 0.6;
+}
+.tile--done::after {
+  content: "✓";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--t-activity);
+  color: #fff;
+  font-size: 12px;
+  animation: pop 0.45s var(--spring);
+}
+.tile--missed small:not(:empty) {
+  padding: 1px var(--s-2);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--coral) 13%, var(--card));
+  color: var(--coral-ink);
+}
+
+.toast {
+  position: fixed;
+  left: var(--s-3);
+  right: var(--s-3);
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  max-width: 456px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-4);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-2);
+  animation: rise 0.3s var(--spring);
+  background: var(--night);
+  color: #fff;
+  font-size: 13px;
+}
+.toast__actions {
+  display: flex;
+}
+.toast button {
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border: 0;
+  background: none;
+  color: var(--sun);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* the mood tile's five faces */
+.moods {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.moods__face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 88px;
+  padding: var(--s-2) var(--s-1);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+.moods__face span {
+  font-size: 34px;
+  line-height: 1;
+}
+.moods__face:active {
+  background: color-mix(in srgb, var(--t-mood) 30%, var(--card));
+}
+
+/* who else has the family open (docs/spec/06) */
+.here {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.here__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--t-activity);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-activity) 25%, transparent);
+}

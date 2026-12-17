@@ -1,0 +1,19 @@
+# Loads the rules that keep Nap Chat's containers away from this server and the internet
+# (deploy/firewall.nft, copied to /etc/child-monitor.nft by run.sh) at every boot,
+# before Docker starts them, and again after nftables.service reloads or restarts,
+# which usually flushes every table.
+[Unit]
+Description=Keep the child-monitor containers away from this server
+After=nftables.service
+Before=docker.service
+PartOf=nftables.service
+ReloadPropagatedFrom=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/child-monitor.nft
+ExecReload=/usr/sbin/nft -f /etc/child-monitor.nft
+
+[Install]
+WantedBy=multi-user.target

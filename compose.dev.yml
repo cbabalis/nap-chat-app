@@ -1,0 +1,21 @@
+# Local development database only. The app itself runs with `npm run dev:server`.
+# Published on 127.0.0.1 only; the password is a throwaway dev value.
+name: child-monitor-dev
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: child_monitor
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - dev-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d child_monitor"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  dev-db:

@@ -1,0 +1,148 @@
+.day {
+  /* room for the toast */
+  padding-bottom: 88px;
+}
+.day__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.day__header h1 {
+  font-size: 20px;
+  text-transform: capitalize;
+}
+.day__header .btn {
+  min-width: 44px;
+  font-size: 20px;
+}
+.day .list {
+  gap: var(--s-3);
+}
+.page .timeline__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+/* the thread that ties the day together, behind the icons */
+.timeline__item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: -20px;
+  left: 17px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.timeline__row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.timeline__dot {
+  grid-area: 1 / 1;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: var(--s-2);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 6px 12px -6px var(--c);
+}
+.timeline__dot svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.timeline__text {
+  grid-area: 1 / 2 / 2 / 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--s-3) 68px var(--s-3) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c) 10%, var(--card)),
+    var(--card) 60%
+  );
+  box-shadow: var(--shadow-1);
+  overflow-wrap: anywhere;
+  transition: transform 0.12s var(--ease);
+}
+.timeline__row:active .timeline__text {
+  transform: scale(0.98);
+}
+.timeline__time {
+  grid-area: 1 / 3;
+  align-self: start;
+  z-index: 1;
+  max-width: 76px;
+  padding: var(--s-3) var(--s-3) 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+}
+.timeline__warning {
+  align-self: flex-start;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--coral);
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 800;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+}
+.summary div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--c) 14%, var(--card));
+}
+.summary div:first-child {
+  grid-column: 1 / -1;
+}
+.summary dt {
+  font-size: 12px;
+}
+.summary dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.day__note {
+  display: block;
+  margin-block: var(--s-2);
+  border-inline-start: 4px solid var(--t-activity);
+}
+.day__note p {
+  margin-block: var(--s-1) 0;
+}

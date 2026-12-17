@@ -1,0 +1,112 @@
+.view-toggle {
+  display: flex;
+  gap: var(--s-2);
+  justify-content: center;
+}
+.view-toggle .chip {
+  text-decoration: none;
+}
+.view-toggle .chip[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* wider than a small phone only with long meal names: then it scrolls sideways */
+.week__scroll {
+  overflow-x: auto;
+}
+.week__grid {
+  width: 100%;
+  min-width: 330px;
+  border-spacing: 3px;
+  table-layout: fixed;
+  font-size: 11px;
+  font-weight: 800;
+}
+.week__grid tr > :first-child {
+  width: 88px;
+}
+.week__grid th[scope="row"] {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.week__grid thead th {
+  color: var(--muted);
+  font-weight: 800;
+  text-align: center;
+}
+.week__grid thead a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.week__grid thead small {
+  font-size: 11px;
+}
+.week__grid th.week__today {
+  color: var(--accent);
+}
+.week__tag {
+  color: var(--t-health);
+  line-height: 0.6;
+}
+.week__cell {
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 10px;
+  text-align: center;
+}
+.week__cell--level {
+  background: color-mix(in srgb, var(--c) var(--mix), var(--card));
+}
+.week__cell--missed {
+  border: 1.5px solid var(--coral);
+  background: color-mix(in srgb, var(--coral) 22%, var(--card));
+  color: var(--coral-ink);
+  font-size: 12px;
+}
+.week__cell--na {
+  background: var(--line);
+  opacity: 0.55;
+}
+.week__cell--future,
+.week__cell--open {
+  border: 1.5px dashed var(--line);
+  background: none;
+}
+.week__bars {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.week__bars li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.week__bars li > span:last-child {
+  text-align: right;
+}
+.week__bar {
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--soft);
+}
+.week__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--t-sleep);
+}

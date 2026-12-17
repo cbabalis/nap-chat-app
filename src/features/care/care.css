@@ -1,0 +1,100 @@
+.care__card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-2);
+}
+.care__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.care__head > span:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.care__badge {
+  display: inline-block;
+  padding: 2px var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--coral-ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+.care__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.care__actions .btn {
+  width: auto;
+  flex: 1 1 auto;
+}
+.care__consent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.care__consent h3 {
+  margin: 0;
+}
+.care__consent ul {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding-inline-start: var(--s-4);
+}
+.care__consent .meta {
+  margin: 0;
+}
+.care__sub {
+  margin: 0;
+}
+.care__exercises {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.care__exercises li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+}
+.care__exercises .btn {
+  width: auto;
+  flex: none;
+}
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.exercise__info {
+  align-self: flex-start;
+}
+.exercise__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.exercise__done {
+  margin-top: var(--s-3);
+}
+.exercise__done summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.care__progress {
+  padding-inline-start: var(--s-3);
+  border-inline-start: 3px solid var(--soft);
+}

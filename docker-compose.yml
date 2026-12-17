@@ -1,0 +1,84 @@
+# Production: two containers on a private bridge that deploy/firewall.nft confines (SEC-41).
+# Values come from the root-only .env written by install.sh. Each container is handed only the
+# secrets it needs, by name: there is no blanket env_file.
+name: child-monitor
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?run ./install.sh first}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?run ./install.sh first}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/db-init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    networks: [internal]
+    # Never published to the host: only the app container can reach it.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d child_monitor"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    image: child-monitor-app:latest
+    init: true
+    # Its own uid on this server, one no login account has. run.sh makes the photos folder this user's.
+    user: "10005:10005"
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      DOMAIN: ${DOMAIN:?run ./install.sh first}
+      DATABASE_URL: postgres://app:${DB_PASSWORD:?run ./install.sh first}@db:5432/child_monitor
+    ports:
+      # Loopback only; the Caddy already running on the server is the one public entrance.
+      - "127.0.0.1:${APP_PORT:?run ./install.sh first}:8080"
+    volumes:
+      - ${PHOTOS_DIR:-/var/lib/child-monitor/photos}:/data/photos
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    healthcheck:
+      test: ["CMD", "node", "dist/server.js", "healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  internal:
+    name: child-monitor
+    driver: bridge
+    driver_opts:
+      # A fixed bridge name is what deploy/firewall.nft matches on.
+      com.docker.network.bridge.name: br-childmon
+
+volumes:
+  db-data:

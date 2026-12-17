@@ -1,0 +1,34 @@
+#!/usr/sbin/nft -f
+# Keeps Nap Chat's containers away from this server and from everything but HTTPS on the
+# internet. Their network bridge (br-childmon, named in docker-compose.yml) may carry
+# app <-> db traffic and answer the connections Caddy opens to the app. The only
+# connections it may open itself are HTTPS (TCP 443) to public addresses: that is how
+# reminders reach phones (Web Push, M13: Google, Mozilla, Apple and Microsoft push
+# services; the app itself only posts to those, see PUSH_HOSTS in server/push.ts).
+# Nothing else: not the server (SSH, Caddy, anything listening), not VPN peers or
+# other containers, not private, shared, loopback, link-local or multicast addresses,
+# and no other port anywhere. Names are looked up by Docker's own resolver on the host,
+# so no DNS port is opened here.
+#
+# A table of its own: Docker's, ufw's and the other apps' rules are left as they are.
+# run.sh loads it before starting the app; at boot, child-monitor-firewall.service
+# loads it before Docker starts, and again whenever nftables.service reloads or
+# restarts (its config usually starts with "flush ruleset", which would remove this
+# table too).
+
+table inet child_monitor
+delete table inet child_monitor
+
+table inet child_monitor {
+	chain to_host {
+		type filter hook input priority filter - 10; policy accept;
+		iifname "br-childmon" ct state != { established, related } drop
+	}
+
+	chain onwards {
+		type filter hook forward priority filter - 10; policy accept;
+		iifname "br-childmon" oifname "br-childmon" accept
+		iifname "br-childmon" ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } tcp dport 443 ct state new accept
+		iifname "br-childmon" ct state != { established, related } drop
+	}
+}

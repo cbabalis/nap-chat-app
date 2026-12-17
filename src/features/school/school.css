@@ -1,0 +1,41 @@
+.school__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.school__bulk .btn {
+  width: auto;
+}
+.school__child {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.school__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.school__row .check {
+  align-items: center;
+}
+.school__amount {
+  width: auto;
+}
+.school__who {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.school__who legend {
+  padding: 0 0 var(--s-2);
+  font-size: 13px;
+  font-weight: 800;
+}
